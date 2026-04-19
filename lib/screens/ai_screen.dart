@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AiScreen extends StatefulWidget {
   const AiScreen({super.key});
@@ -9,40 +8,26 @@ class AiScreen extends StatefulWidget {
   State<AiScreen> createState() => _AiScreenState();
 }
 
+const _kFunctionUrl =
+    'https://us-central1-hamster-care-b2975.cloudfunctions.net/askAI';
+
 class _AiScreenState extends State<AiScreen> {
   final _msgCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
   final List<_ChatMsg> _messages = [];
   bool _loading = false;
-  String _apiKey = '';
 
   @override
   void initState() {
     super.initState();
-    _loadKey();
     _messages.add(const _ChatMsg(
       text: 'こんにちは！ハムスターのことなら何でも聞いてね🐹',
       isUser: false,
     ));
   }
 
-  Future<void> _loadKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _apiKey = prefs.getString('openai_key') ?? '');
-  }
-
-  Future<void> _saveKey(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('openai_key', key);
-    setState(() => _apiKey = key);
-  }
-
   Future<void> _send() async {
     if (_msgCtrl.text.trim().isEmpty || _loading) return;
-    if (_apiKey.isEmpty) {
-      _showKeyDialog();
-      return;
-    }
     final text = _msgCtrl.text.trim();
     _msgCtrl.clear();
     setState(() {
@@ -52,28 +37,21 @@ class _AiScreenState extends State<AiScreen> {
     _scrollToBottom();
 
     try {
+      final history = _messages
+          .where((m) => m != _messages.last)
+          .map((m) => {'role': m.isUser ? 'user' : 'assistant', 'content': m.text})
+          .toList();
+
       final res = await http.post(
-        Uri.parse('https://api.openai.com/v1/chat/completions'),
-        headers: {
-          'Authorization': 'Bearer $_apiKey',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'model': 'gpt-4o-mini',
-          'messages': [
-            {'role': 'system', 'content': 'あなたはハムスターの専門家です。ハムスターの飼育、健康、行動について日本語で親切に答えてください。'},
-            ..._messages.where((m) => m.isUser).map((m) => {'role': 'user', 'content': m.text}),
-            {'role': 'user', 'content': text},
-          ],
-          'max_tokens': 500,
-        }),
+        Uri.parse(_kFunctionUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'message': text, 'history': history}),
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
-        final reply = data['choices'][0]['message']['content'] as String;
-        setState(() => _messages.add(_ChatMsg(text: reply, isUser: false)));
+        setState(() => _messages.add(_ChatMsg(text: data['reply'] as String, isUser: false)));
       } else {
-        setState(() => _messages.add(const _ChatMsg(text: 'エラーが発生しました。APIキーを確認してください。', isUser: false)));
+        setState(() => _messages.add(const _ChatMsg(text: 'エラーが発生しました。しばらくしてから再試行してください。', isUser: false)));
       }
     } catch (e) {
       setState(() => _messages.add(const _ChatMsg(text: '接続エラーが発生しました。', isUser: false)));
@@ -96,39 +74,6 @@ class _AiScreenState extends State<AiScreen> {
   }
 
   void _showKeyDialog() {
-    final c = TextEditingController(text: _apiKey);
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('OpenAI APIキー'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('ChatGPTのAPIキーを入力してください', style: TextStyle(fontSize: 13, color: Colors.grey)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: c,
-              decoration: InputDecoration(
-                hintText: 'sk-...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              obscureText: true,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('キャンセル')),
-          TextButton(
-            onPressed: () {
-              _saveKey(c.text.trim());
-              Navigator.pop(context);
-            },
-            child: const Text('保存'),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -139,9 +84,7 @@ class _AiScreenState extends State<AiScreen> {
         title: const Text('AI相談'),
         backgroundColor: const Color(0xFFF5EFE6),
         elevation: 0,
-        actions: [
-          IconButton(icon: const Icon(Icons.key), onPressed: _showKeyDialog),
-        ],
+        actions: const [],
       ),
       body: Column(
         children: [
