@@ -1,0 +1,18 @@
+{
+  "name": "chiroru-morning",
+  "description": "チロルのモーニング帖（一宮モーニングガイド）",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node dev-server.js",
+    "cf:dev": "wrangler pages dev",
+    "db:init": "wrangler d1 execute chiroru-morning --remote --file=schema.sql",
+    "db:seed": "node scripts/seed-sql.js seed/sample-shops.json > .seed.sql && wrangler d1 execute chiroru-morning --remote --file=.seed.sql",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

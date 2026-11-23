@@ -1,0 +1,4 @@
+# .dev.vars にコピーすると `npm run cf:dev` で使われます（コミットしない）
+ADMIN_KEY=chiroru
+LINE_CHANNEL_SECRET=
+LINE_CHANNEL_ACCESS_TOKEN=

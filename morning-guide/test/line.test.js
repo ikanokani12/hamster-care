@@ -1,12 +1,11 @@
-"use strict";
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const crypto = require("crypto");
-const { handleLineWebhook, parseAddMessage, verifySignature } = require("../src/line");
-const { createMemoryStore } = require("../src/store/memory");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { handleLineWebhook, parseAddMessage, verifySignature } from "../src/line.js";
+import { createMemoryStore } from "../src/store/memory.js";
 
 const SECRET = "test-secret";
-const sign = (body) => crypto.createHmac("sha256", SECRET).update(body).digest("base64");
+const sign = (body) => createHmac("sha256", SECRET).update(body).digest("base64");
 
 function setup(config = {}) {
   const store = createMemoryStore([
@@ -32,7 +31,8 @@ function setup(config = {}) {
 
 test("署名が不正なら 401", async () => {
   const rawBody = Buffer.from('{"events":[]}');
-  assert.equal(verifySignature(rawBody, sign(rawBody), SECRET), true);
+  assert.equal(await verifySignature(rawBody, sign(rawBody), SECRET), true);
+  assert.equal(await verifySignature(rawBody, sign("x"), SECRET), false);
   const res = await handleLineWebhook({ rawBody, signature: "AAAA" }, { config: { channelSecret: SECRET } });
   assert.equal(res.status, 401);
 });
@@ -50,14 +50,14 @@ test("キーワード検索で Flex カルーセルが返る", async () => {
 test("「検索 安い順」で値段順", async () => {
   const { say } = setup();
   const r = await say("検索 安い順");
-  const names = r.messages[1].contents.contents.map((b) => b.body.contents[0].text);
+  const names = r.messages[1].contents.contents.map((b) => b.body.contents[0].contents[1].text);
   assert.deepEqual(names, ["喫茶B", "喫茶A"]);
 });
 
 test("該当なしはメッセージ", async () => {
   const { say } = setup();
   const r = await say("ラーメン");
-  assert.match(r.messages[0].text, /見つかりませんでした/);
+  assert.match(r.messages[0].text, /見つからなかった/);
 });
 
 test("位置情報で近い店（10km以内・座標あり）", async () => {
@@ -82,7 +82,7 @@ test("parseAddMessage：全角コロン・別名", () => {
 test("一般ユーザーの追加は承認待ち → 管理者が承認で公開", async () => {
   const { say, store } = setup();
   const r = await say("追加\n店名：喫茶C\nエリア：木曽川\n値段：420\n内容：おにぎり");
-  assert.match(r.messages[0].text, /管理者の確認後/);
+  assert.match(r.messages[0].text, /確認してから公開/);
   const pending = await store.listShops({ status: "pending" });
   assert.equal(pending.length, 1);
   assert.equal(pending[0].submittedBy, "Uuser");
@@ -102,7 +102,7 @@ test("一般ユーザーの追加は承認待ち → 管理者が承認で公開
 test("管理者の追加は即公開", async () => {
   const { say, store } = setup();
   const r = await say("追加\n店名：喫茶D\nエリア：一宮\n値段：400", "Uadmin");
-  assert.match(r.messages[0].text, /登録しました/);
+  assert.match(r.messages[0].text, /ほお袋にしまった/);
   assert.equal((await store.listShops()).length, 3);
 });
 
@@ -117,4 +117,15 @@ test("myid と 友だち追加", async () => {
   assert.match((await say("myid")).messages[0].text, /Uuser/);
   const f = await send({ type: "follow" });
   assert.match(f.messages[0].text, /友だち追加ありがとう/);
+});
+
+test("おすすめ：チロル評価の高い順、バブルに評価が出る", async () => {
+  const { say, store } = setup();
+  await store.updateShop("s2", { rating: 5 });
+  await store.updateShop("s1", { rating: 3 });
+  const r = await say("おすすめ");
+  const bubbles = r.messages[1].contents.contents;
+  assert.equal(bubbles[0].body.contents[0].contents[1].text, "喫茶B");
+  assert.ok(JSON.stringify(bubbles[0]).includes("🌻🌻🌻🌻🌻"));
+  assert.equal(bubbles[0].body.contents[0].contents[0].url, "https://example.web.app/img/icon.png");
 });

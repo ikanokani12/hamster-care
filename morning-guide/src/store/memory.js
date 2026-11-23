@@ -1,7 +1,3 @@
-"use strict";
-
-const crypto = require("crypto");
-
 /** ローカル開発・テスト用のインメモリストア */
 function createMemoryStore(initial = []) {
   const shops = new Map();
@@ -35,4 +31,4 @@ function createMemoryStore(initial = []) {
   };
 }
 
-module.exports = { createMemoryStore };
+export { createMemoryStore };

@@ -1,5 +1,3 @@
-"use strict";
-
 /**
  * モーニング店舗データの正規化・検証・検索ロジック（ストレージ非依存）。
  */
@@ -31,6 +29,7 @@ const LIMITS = {
   contents: 300,
   comment: 500,
   url: 300,
+  memo: 500,
   tags: 12,
   tag: 20,
 };
@@ -80,6 +79,15 @@ function parseTags(value) {
   return out;
 }
 
+/** 1〜5 のおすすめ度（チロル評価）。それ以外は null */
+function parseRating(value) {
+  if (value === undefined || value === null || value === "") return null;
+  const s = toHalfWidth(String(value));
+  const seeds = (s.match(/🌻/gu) || []).length;
+  const n = seeds || parseInt(s, 10);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+}
+
 function parseCoord(value, min, max) {
   if (value === undefined || value === null || value === "") return null;
   const n = typeof value === "number" ? value : parseFloat(toHalfWidth(value));
@@ -109,6 +117,7 @@ function normalizeShopInput(input) {
     url: cleanText(src.url, LIMITS.url),
     lat: parseCoord(src.lat, -90, 90),
     lng: parseCoord(src.lng, -180, 180),
+    rating: parseRating(src.rating),
   };
 
   if (!shop.name) errors.push("店名は必須です");
@@ -207,6 +216,7 @@ function filterShops(shops, opts = {}) {
   const sort = opts.sort || (hasLoc ? "distance" : "new");
   const byNew = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
   if (sort === "price") list.sort((a, b) => a.drinkPrice - b.drinkPrice || byNew(a, b));
+  else if (sort === "rating") list.sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.drinkPrice - b.drinkPrice);
   else if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "ja"));
   else if (sort === "distance" && hasLoc)
     list.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
@@ -222,7 +232,8 @@ function toPublic(shop) {
   return rest;
 }
 
-module.exports = {
+export {
+  parseRating,
   KNOWN_TAGS,
   SMOKING_VALUES,
   toHalfWidth,

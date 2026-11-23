@@ -3,117 +3,154 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>一宮モーニング帖</title>
-  <meta name="description" content="愛知県一宮市を中心に、モーニングの内容・値段・時間をまとめたガイド。LINEからも検索・追加できます。">
-  <meta name="theme-color" content="#7a4a2a">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <title>チロルのモーニング帖</title>
+  <meta name="description" content="一宮まわりのモーニングを、チロルと一緒に記録するノート。">
+  <meta name="theme-color" content="#B5651D">
+  <link rel="icon" href="img/icon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:title" content="チロルのモーニング帖">
+  <meta property="og:image" content="img/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="hero">
-    <div class="wrap">
-      <p class="eyebrow">愛知県一宮市とその周辺</p>
-      <h1>一宮モーニング帖</h1>
-      <p class="lead">ドリンク代だけで、朝ごはん。<br>みんなで集める、モーニングの記録。</p>
-      <div class="hero-actions">
-        <a class="btn btn-line" id="lineLink" href="#line" hidden>LINEで友だち追加</a>
-        <a class="btn btn-ghost" href="#add">お店を追加する</a>
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">一宮・尾西・木曽川まわり</p>
+        <h1>チロルの<br>モーニング帖</h1>
+        <p class="lead">ドリンクを頼むと朝ごはんがついてくる、<br>尾張のモーニング。チロルと一緒に記録していくよ。</p>
+        <ul class="stats" id="stats" aria-label="まとめ"></ul>
+        <div class="hero-actions">
+          <a class="btn btn-main" href="#add">＋ お店をしまう</a>
+          <a class="btn btn-line" id="lineLink" href="#line">LINEで呼ぶ</a>
+        </div>
       </div>
+      <figure class="hero-photo">
+        <img src="img/hero.webp" alt="ほお袋をふくらませて、ごはん皿の前に立つチロル" width="600" height="720">
+        <figcaption class="bubble">きょうは<br>どこいく？</figcaption>
+      </figure>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="search" aria-label="検索">
+    <section class="search" aria-label="さがす">
+      <h2 class="search-title"><img src="img/face.webp" alt="" width="36" height="36"> チロルとさがす</h2>
       <div class="search-row">
-        <input id="q" type="search" placeholder="キーワード（例：茶碗蒸し、小倉、店名）" autocomplete="off" aria-label="キーワード">
-        <button id="nearBtn" class="btn btn-sub" type="button" title="現在地から近い順">📍 近い順</button>
+        <input id="q" type="search" placeholder="茶碗蒸し、小倉、店名…" autocomplete="off" aria-label="キーワード">
+        <button id="nearBtn" class="btn btn-sub" type="button" title="現在地から近い順">📍 近く</button>
       </div>
       <div class="filters">
         <label>エリア
-          <select id="area"><option value="">すべて</option></select>
+          <select id="area"><option value="">ぜんぶ</option></select>
         </label>
         <label>ドリンク代
           <select id="maxPrice">
             <option value="">上限なし</option>
-            <option value="400">400円以下</option>
-            <option value="450">450円以下</option>
-            <option value="500">500円以下</option>
-            <option value="550">550円以下</option>
-            <option value="600">600円以下</option>
+            <option value="400">400円まで</option>
+            <option value="450">450円まで</option>
+            <option value="500">500円まで</option>
+            <option value="550">550円まで</option>
+            <option value="600">600円まで</option>
           </select>
         </label>
-        <label>並び順
+        <label>ならび順
           <select id="sort">
-            <option value="new">新着順</option>
+            <option value="new">あたらしい順</option>
             <option value="price">安い順</option>
+            <option value="rating">チロルのおすすめ順</option>
             <option value="name">名前順</option>
             <option value="distance" disabled>近い順</option>
           </select>
         </label>
       </div>
-      <div id="tags" class="chips" role="group" aria-label="特長で絞り込み"></div>
+      <div id="tags" class="chips" role="group" aria-label="特長でしぼる"></div>
     </section>
 
     <p id="summary" class="summary" aria-live="polite"></p>
     <section id="list" class="grid" aria-label="お店一覧"></section>
 
-    <section id="line" class="panel line-panel">
-      <h2>LINEでもっと手軽に</h2>
-      <p>公式LINEに話しかけるだけで、検索も追加もできます。</p>
-      <ul class="howto">
-        <li><code>茶碗蒸し</code> キーワードを送るだけで検索</li>
-        <li><code>500円以下 安い順</code> 値段や並び順も指定OK</li>
-        <li><span class="kbd">📍位置情報</span> を送ると近いお店を表示</li>
-        <li><code>追加</code> と送るとテンプレートが届きます</li>
-      </ul>
-      <a class="btn btn-line" id="lineLink2" href="#" hidden>友だち追加はこちら</a>
-    </section>
-
-    <section id="add" class="panel">
-      <h2>お店を追加する</h2>
-      <p class="muted">投稿は確認後に公開されます。<span class="req">*</span> は必須です。</p>
+    <section id="add" class="panel add-panel">
+      <div class="panel-head">
+        <img src="img/cheeks.webp" alt="ほお袋いっぱいのチロル" width="120" height="120" class="panel-photo">
+        <div>
+          <h2>お店をほお袋にしまう</h2>
+          <p class="muted"><span class="req">*</span> は必須だよ。合言葉なしの投稿は、確認してから公開されるよ。</p>
+        </div>
+      </div>
       <form id="addForm" novalidate>
         <div class="form-grid">
-          <label>店名<span class="req">*</span><input name="name" required maxlength="60"></label>
-          <label>エリア<span class="req">*</span><input name="area" required maxlength="30" list="areaList" placeholder="一宮 / 尾西 / 木曽川 など"></label>
-          <label>ドリンク代（円）<span class="req">*</span><input name="drinkPrice" required inputmode="numeric" pattern="[0-9]*" placeholder="450"></label>
-          <label>モーニング時間<input name="morningHours" maxlength="40" placeholder="7:00〜11:00 / 終日"></label>
-          <label class="wide">内容<input name="contents" maxlength="300" placeholder="トースト、ゆで卵、サラダ"></label>
+          <label><span>店名<span class="req">*</span></span><input name="name" required maxlength="60"></label>
+          <label><span>エリア<span class="req">*</span></span><input name="area" required maxlength="30" list="areaList" placeholder="一宮 / 尾西 / 木曽川"></label>
+          <label><span>ドリンク代（円）<span class="req">*</span></span><input name="drinkPrice" required inputmode="numeric" placeholder="450"></label>
+          <label>モーニングの時間<input name="morningHours" maxlength="40" placeholder="7:00〜11:00 / 終日"></label>
+          <label class="wide">ついてくるもの<input name="contents" maxlength="300" placeholder="トースト、ゆで卵、サラダ"></label>
+          <fieldset class="wide rating-field">
+            <legend>チロル評価</legend>
+            <div class="seeds" id="ratingInput" role="radiogroup" aria-label="チロル評価">
+              <button type="button" role="radio" data-v="1" aria-checked="false" aria-label="1">🌻</button>
+              <button type="button" role="radio" data-v="2" aria-checked="false" aria-label="2">🌻</button>
+              <button type="button" role="radio" data-v="3" aria-checked="false" aria-label="3">🌻</button>
+              <button type="button" role="radio" data-v="4" aria-checked="false" aria-label="4">🌻</button>
+              <button type="button" role="radio" data-v="5" aria-checked="false" aria-label="5">🌻</button>
+              <span class="seeds-note" id="ratingNote">タップしてね</span>
+            </div>
+          </fieldset>
           <label class="wide">特長・ひとこと<textarea name="comment" maxlength="500" rows="3" placeholder="茶碗蒸しがアツアツ、小倉が選べる…など"></textarea></label>
           <label class="wide">住所<input name="address" maxlength="120"></label>
           <label>定休日<input name="closedDays" maxlength="40"></label>
           <label>駐車場
-            <select name="parking"><option value="">不明</option><option value="true">あり</option><option value="false">なし</option></select>
+            <select name="parking"><option value="">わからない</option><option value="true">あり</option><option value="false">なし</option></select>
           </label>
           <label>たばこ
-            <select name="smoking"><option value="">不明</option><option>禁煙</option><option>分煙</option><option>喫煙可</option></select>
+            <select name="smoking"><option value="">わからない</option><option>禁煙</option><option>分煙</option><option>喫煙可</option></select>
           </label>
           <label>URL<input name="url" type="url" maxlength="300" placeholder="https://"></label>
           <fieldset class="wide">
             <legend>特長タグ</legend>
             <div id="formTags" class="chips"></div>
           </fieldset>
+          <details class="wide key-box">
+            <summary>🔑 合言葉（自分用・入れるとすぐ公開）</summary>
+            <label>合言葉<input id="adminKey" type="password" autocomplete="current-password"></label>
+            <p id="keyMsg" class="muted"></p>
+          </details>
           <label class="hp" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
         </div>
         <datalist id="areaList"></datalist>
-        <button class="btn btn-main" type="submit">投稿する</button>
-        <p id="formMsg" class="form-msg" role="status"></p>
+        <button class="btn btn-main btn-wide" type="submit">ほお袋にしまう 🐹</button>
+        <div id="formMsg" class="form-msg" role="status"></div>
       </form>
+    </section>
+
+    <section id="line" class="panel line-panel">
+      <img src="img/lookup.webp" alt="立ち上がって見上げるチロル" width="160" height="183" class="line-photo">
+      <div>
+        <h2>LINEでチロルを呼んでね</h2>
+        <ul class="howto">
+          <li><code>茶碗蒸し</code> キーワードを送るだけで探してくるよ</li>
+          <li><code>500円以下 安い順</code> 値段や並び順もOK</li>
+          <li><code>おすすめ</code> チロル評価の高いお店</li>
+          <li><span class="kbd">📍位置情報</span> 近いお店を教えるよ</li>
+          <li><code>追加</code> テンプレートを送るから、埋めて返してね</li>
+        </ul>
+        <a class="btn btn-line" id="lineLink2" href="#" hidden>友だち追加</a>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap">
-      <p>情報は投稿時点のものです。最新の内容・価格はお店でご確認ください。</p>
+    <div class="wrap footer-inner">
+      <img src="img/stand.webp" alt="" width="72" height="80">
+      <p>またきてね！<br><small>情報は記録した時点のものです。最新の内容・値段はお店で確かめてね。</small></p>
     </div>
   </footer>
 
   <dialog id="detail">
     <article id="detailBody"></article>
-    <form method="dialog"><button class="btn btn-sub close" aria-label="閉じる">閉じる</button></form>
+    <form method="dialog"><button class="btn btn-sub btn-wide close">とじる</button></form>
   </dialog>
 
   <script src="config.js"></script>

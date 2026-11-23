@@ -1,0 +1,21 @@
+# Cloudflare Pages の設定
+name = "chiroru-morning"
+pages_build_output_dir = "public"
+compatibility_date = "2025-10-01"
+
+[vars]
+# 管理者の LINE ユーザーID（LINEで「myid」と送ると分かる）。カンマ区切りで複数可
+ADMIN_LINE_USER_IDS = ""
+# "true" にすると誰の投稿も承認なしで公開
+AUTO_PUBLISH = "false"
+
+# `npx wrangler d1 create chiroru-morning` で表示された database_id に書き換える
+[[d1_databases]]
+binding = "DB"
+database_name = "chiroru-morning"
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# シークレット（wrangler pages secret put で登録。ここには書かない）
+#   ADMIN_KEY                  サイトから即公開で追加するための合言葉
+#   LINE_CHANNEL_SECRET
+#   LINE_CHANNEL_ACCESS_TOKEN

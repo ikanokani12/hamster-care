@@ -1,8 +1,7 @@
-"use strict";
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { handleApi } = require("../src/api");
-const { createMemoryStore } = require("../src/store/memory");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { handleApi } from "../src/api.js";
+import { createMemoryStore } from "../src/store/memory.js";
 
 const seed = () =>
   createMemoryStore([
@@ -41,4 +40,17 @@ test("POST /api/shops 入力エラーは 400、ハニーポットは保存しな
   assert.equal(bad.status, 400);
   await handleApi({ method: "POST", path: "/api/shops", body: { name: "spam", area: "a", drinkPrice: 1, website: "http://x" } }, { store });
   assert.equal((await store.listShops({ status: "all" })).length, 2);
+});
+
+test("合言葉が合えば即公開・/api/admin/check", async () => {
+  const store = seed();
+  const config = { adminKey: "secret" };
+  const body = { name: "喫茶K", area: "一宮", drinkPrice: 400, rating: "🌻🌻🌻" };
+  const ok = await handleApi({ method: "POST", path: "/api/shops", body, headers: { "x-admin-key": "secret" } }, { store, config });
+  assert.equal(ok.body.status, "published");
+  assert.equal((await store.getShop(ok.body.id)).rating, 3);
+  const ng = await handleApi({ method: "POST", path: "/api/shops", body, headers: { "x-admin-key": "nope" } }, { store, config });
+  assert.equal(ng.body.status, "pending");
+  assert.equal((await handleApi({ method: "GET", path: "/api/admin/check", headers: { "x-admin-key": "secret" } }, { store, config })).status, 200);
+  assert.equal((await handleApi({ method: "GET", path: "/api/admin/check", headers: {} }, { store, config })).status, 401);
 });

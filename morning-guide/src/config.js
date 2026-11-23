@@ -1,5 +1,3 @@
-"use strict";
-
 /** "Uxxxx,Uyyyy" → ["Uxxxx","Uyyyy"] */
 function parseIdList(value) {
   return String(value || "")
@@ -12,4 +10,4 @@ function parseFlag(value) {
   return /^(1|true|yes|on)$/i.test(String(value || "").trim());
 }
 
-module.exports = { parseIdList, parseFlag };
+export { parseIdList, parseFlag };

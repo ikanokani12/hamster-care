@@ -1,28 +1,30 @@
-"use strict";
-
 /**
  * ローカル確認用サーバー（Firebase 不要・データはメモリ上）。
- *   node dev-server.js  →  http://localhost:5050
+ *   npm run dev  →  http://localhost:5050   （合言葉は環境変数 ADMIN_KEY、既定 "chiroru"）
  * LINE の動作は test/ のテストか、ngrok 等で /line に転送して確認できます
  * （その場合は LINE_CHANNEL_SECRET / LINE_CHANNEL_ACCESS_TOKEN を環境変数で渡す）。
  */
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
-const { handleApi } = require("./src/api");
-const { handleLineWebhook, createLineReplier } = require("./src/line");
-const { createMemoryStore } = require("./src/store/memory");
-const { normalizeShopInput } = require("./src/shops");
-const { parseIdList, parseFlag } = require("./src/config");
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { handleApi } from "./src/api.js";
+import { handleLineWebhook, createLineReplier } from "./src/line.js";
+import { createMemoryStore } from "./src/store/memory.js";
+import { normalizeShopInput } from "./src/shops.js";
+import { parseIdList, parseFlag } from "./src/config.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ADMIN_KEY = process.env.ADMIN_KEY ?? "chiroru";
 
 const PORT = Number(process.env.PORT || 5050);
-const PUBLIC_DIR = path.join(__dirname, "../public");
-const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/sample-shops.json"), "utf8"));
+const PUBLIC_DIR = path.join(__dirname, "public");
+const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "seed/sample-shops.json"), "utf8"));
 const store = createMemoryStore(
   seed.map((s, i) => ({ ...normalizeShopInput(s).shop, id: `sample${i + 1}`, createdAt: new Date(Date.now() - i * 3600e3).toISOString() }))
 );
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json", ".webp": "image/webp", ".png": "image/png" };
 
 function readBody(req) {
   return new Promise((resolve) => {
@@ -49,8 +51,8 @@ http
           return send(400, { error: "invalid json" });
         }
         const out = await handleApi(
-          { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), body },
-          { store, config: { autoPublish: parseFlag(process.env.AUTO_PUBLISH) } }
+          { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), body, headers: req.headers },
+          { store, config: { autoPublish: parseFlag(process.env.AUTO_PUBLISH), adminKey: ADMIN_KEY } }
         );
         return send(out.status, out.body);
       }
@@ -86,4 +88,4 @@ http
       send(500, { error: "server error" });
     }
   })
-  .listen(PORT, () => console.log(`☕ http://localhost:${PORT}`));
+  .listen(PORT, () => console.log(`🐹 http://localhost:${PORT}`));

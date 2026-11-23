@@ -1,5 +1,5 @@
 node_modules/
-.firebase/
-functions/.env.local
-functions/.secret.local
+.wrangler/
+.dev.vars
+.seed.sql
 *.log

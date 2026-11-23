@@ -1,7 +1,6 @@
-"use strict";
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { normalizeShopInput, parseQuery, filterShops, parsePrice } = require("../src/shops");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeShopInput, parseQuery, filterShops, parsePrice } from "../src/shops.js";
 
 test("値段は全角や「円」付きでも数値になる", () => {
   assert.equal(parsePrice("４８０円"), 480);
