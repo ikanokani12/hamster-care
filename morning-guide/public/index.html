@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一宮モーニング帖</title>
+  <meta name="description" content="愛知県一宮市を中心に、モーニングの内容・値段・時間をまとめたガイド。LINEからも検索・追加できます。">
+  <meta name="theme-color" content="#7a4a2a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">愛知県一宮市とその周辺</p>
+      <h1>一宮モーニング帖</h1>
+      <p class="lead">ドリンク代だけで、朝ごはん。<br>みんなで集める、モーニングの記録。</p>
+      <div class="hero-actions">
+        <a class="btn btn-line" id="lineLink" href="#line" hidden>LINEで友だち追加</a>
+        <a class="btn btn-ghost" href="#add">お店を追加する</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="search" aria-label="検索">
+      <div class="search-row">
+        <input id="q" type="search" placeholder="キーワード（例：茶碗蒸し、小倉、店名）" autocomplete="off" aria-label="キーワード">
+        <button id="nearBtn" class="btn btn-sub" type="button" title="現在地から近い順">📍 近い順</button>
+      </div>
+      <div class="filters">
+        <label>エリア
+          <select id="area"><option value="">すべて</option></select>
+        </label>
+        <label>ドリンク代
+          <select id="maxPrice">
+            <option value="">上限なし</option>
+            <option value="400">400円以下</option>
+            <option value="450">450円以下</option>
+            <option value="500">500円以下</option>
+            <option value="550">550円以下</option>
+            <option value="600">600円以下</option>
+          </select>
+        </label>
+        <label>並び順
+          <select id="sort">
+            <option value="new">新着順</option>
+            <option value="price">安い順</option>
+            <option value="name">名前順</option>
+            <option value="distance" disabled>近い順</option>
+          </select>
+        </label>
+      </div>
+      <div id="tags" class="chips" role="group" aria-label="特長で絞り込み"></div>
+    </section>
+
+    <p id="summary" class="summary" aria-live="polite"></p>
+    <section id="list" class="grid" aria-label="お店一覧"></section>
+
+    <section id="line" class="panel line-panel">
+      <h2>LINEでもっと手軽に</h2>
+      <p>公式LINEに話しかけるだけで、検索も追加もできます。</p>
+      <ul class="howto">
+        <li><code>茶碗蒸し</code> キーワードを送るだけで検索</li>
+        <li><code>500円以下 安い順</code> 値段や並び順も指定OK</li>
+        <li><span class="kbd">📍位置情報</span> を送ると近いお店を表示</li>
+        <li><code>追加</code> と送るとテンプレートが届きます</li>
+      </ul>
+      <a class="btn btn-line" id="lineLink2" href="#" hidden>友だち追加はこちら</a>
+    </section>
+
+    <section id="add" class="panel">
+      <h2>お店を追加する</h2>
+      <p class="muted">投稿は確認後に公開されます。<span class="req">*</span> は必須です。</p>
+      <form id="addForm" novalidate>
+        <div class="form-grid">
+          <label>店名<span class="req">*</span><input name="name" required maxlength="60"></label>
+          <label>エリア<span class="req">*</span><input name="area" required maxlength="30" list="areaList" placeholder="一宮 / 尾西 / 木曽川 など"></label>
+          <label>ドリンク代（円）<span class="req">*</span><input name="drinkPrice" required inputmode="numeric" pattern="[0-9]*" placeholder="450"></label>
+          <label>モーニング時間<input name="morningHours" maxlength="40" placeholder="7:00〜11:00 / 終日"></label>
+          <label class="wide">内容<input name="contents" maxlength="300" placeholder="トースト、ゆで卵、サラダ"></label>
+          <label class="wide">特長・ひとこと<textarea name="comment" maxlength="500" rows="3" placeholder="茶碗蒸しがアツアツ、小倉が選べる…など"></textarea></label>
+          <label class="wide">住所<input name="address" maxlength="120"></label>
+          <label>定休日<input name="closedDays" maxlength="40"></label>
+          <label>駐車場
+            <select name="parking"><option value="">不明</option><option value="true">あり</option><option value="false">なし</option></select>
+          </label>
+          <label>たばこ
+            <select name="smoking"><option value="">不明</option><option>禁煙</option><option>分煙</option><option>喫煙可</option></select>
+          </label>
+          <label>URL<input name="url" type="url" maxlength="300" placeholder="https://"></label>
+          <fieldset class="wide">
+            <legend>特長タグ</legend>
+            <div id="formTags" class="chips"></div>
+          </fieldset>
+          <label class="hp" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <datalist id="areaList"></datalist>
+        <button class="btn btn-main" type="submit">投稿する</button>
+        <p id="formMsg" class="form-msg" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>情報は投稿時点のものです。最新の内容・価格はお店でご確認ください。</p>
+    </div>
+  </footer>
+
+  <dialog id="detail">
+    <article id="detailBody"></article>
+    <form method="dialog"><button class="btn btn-sub close" aria-label="閉じる">閉じる</button></form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
